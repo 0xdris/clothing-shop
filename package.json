@@ -1,0 +1,24 @@
+{
+  "name": "clothing-shop",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/rules.test.ts tests/validation.test.ts tests/checkout.test.ts tests/admin.test.ts tests/products.test.ts tests/sets-wholesale.test.ts tests/images.test.ts tests/accounts.test.ts tests/descriptions.test.ts tests/catalog-edits.test.ts tests/sales.test.ts tests/database.test.ts"
+  },
+  "dependencies": {
+    "mongodb": "^7.9.1",
+    "next": "^16.4.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "mongodb-memory-server": "^11.4.0",
+    "typescript": "^7.0.2"
+  }
+}

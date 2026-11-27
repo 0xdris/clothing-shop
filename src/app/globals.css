@@ -1,0 +1,1932 @@
+/*
+ * Design tokens. Everything visual flows from these so the palette can be
+ * retuned in one place once the seller has seen it.
+ */
+:root {
+  --ivory: #f6f2ea;
+  --paper: #ffffff;
+  --ink: #15161c;
+  --ink-soft: #5a5c66;
+  --line: #e4dfd3;
+  --indigo: #2a2f8f;
+  --indigo-hover: #1f2472;
+  --indigo-tint: #e3e5f4;
+  --saffron: #e9a93a;
+  --sold: #15161c;
+
+  --font: "Familjen Grotesk", system-ui, sans-serif;
+
+  /* Type scale: a ~1.25 ratio, set once so every heading relates to the next. */
+  --text-xs: 0.8rem;
+  --text-sm: 0.9rem;
+  --text-base: 1rem;
+  --text-lg: 1.2rem;
+  --text-xl: 1.6rem;
+  --text-2xl: clamp(2.2rem, 4.6vw, 3.9rem);
+
+  --radius: 14px;
+  --radius-lg: 22px;
+  --shadow-lift: 0 18px 40px -22px rgb(21 22 28 / 0.35);
+
+  /* One easing curve for the whole site, so motion feels like one system. */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur: 480ms;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: var(--text-base);
+  line-height: 1.55;
+  color: var(--ink);
+  background: var(--ivory);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 {
+  margin: 0;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+}
+
+p {
+  margin: 0;
+  max-width: 62ch;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--indigo);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* ---------- Layout ---------- */
+
+.container {
+  width: min(1180px, 100% - 2.5rem);
+  margin-inline: auto;
+}
+
+/* ---------- Hero: one orchestrated load sequence ---------- */
+
+.hero {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: clamp(2rem, 5vw, 4.5rem);
+  align-items: center;
+  padding-block: clamp(3rem, 8vw, 6.5rem);
+}
+
+.hero__copy h1 {
+  font-size: var(--text-2xl);
+}
+
+.hero__copy p {
+  margin-top: 1.4rem;
+  color: var(--ink-soft);
+  font-size: var(--text-lg);
+}
+
+.hero__stack {
+  position: relative;
+  height: clamp(320px, 42vw, 440px);
+}
+
+/* Stacked hero photos. Position, tilt and entrance delay come from custom
+   properties set per card. `rotate` is used rather than `transform` so the
+   tilt survives the .reveal animation, which animates `transform`. */
+.hero__card {
+  position: absolute;
+  top: var(--top, 0%);
+  left: var(--offset, 0%);
+  width: 50%;
+  height: 72%;
+  margin: 0;
+  rotate: var(--tilt, 0deg);
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+  box-shadow: var(--shadow-lift);
+  border: 4px solid var(--paper);
+  overflow: hidden;
+  transition: rotate 420ms var(--ease-out);
+}
+
+/* The stack fans out a little when the pointer reaches it: motion as a response. */
+.hero__stack:hover .hero__card {
+  rotate: calc(var(--tilt, 0deg) * 1.8);
+}
+
+.hero__card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* A lifestyle photo sits behind the stack, softened so the cards lead. */
+.hero__backdrop {
+  position: absolute;
+  inset: 0 0 6% 34%;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.hero__backdrop img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(0.7);
+  opacity: 0.55;
+}
+
+.hero__actions {
+  margin-top: 2rem;
+  display: flex;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+}
+
+/* Each entrance is staggered by a custom property so the sequence stays in one place. */
+.reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  animation: reveal var(--dur) var(--ease-out) forwards;
+  animation-delay: var(--delay, 0ms);
+}
+
+@keyframes reveal {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- Product cards ---------- */
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 1.25rem;
+}
+
+.card {
+  position: relative;
+  background: var(--paper);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  transition: transform 320ms var(--ease-out), box-shadow 320ms var(--ease-out);
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lift);
+}
+
+.card__media {
+  aspect-ratio: 4 / 5;
+  background: linear-gradient(160deg, var(--indigo-tint), var(--ivory));
+  overflow: hidden;
+}
+
+.card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 700ms var(--ease-out);
+}
+
+.card:hover .card__media img {
+  transform: scale(1.04);
+}
+
+.card__body {
+  padding: 1rem 1.1rem 1.2rem;
+  display: grid;
+  gap: 0.2rem;
+}
+
+.card__name {
+  font-weight: 600;
+  font-size: var(--text-lg);
+  letter-spacing: -0.01em;
+}
+
+.card__meta {
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+.card__price {
+  margin-top: 0.4rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The "1 of 1" stamp encodes the stock rule: every piece exists once. */
+.stamp {
+  position: absolute;
+  top: 0.8rem;
+  left: 0.8rem;
+  z-index: 1;
+  background: var(--saffron);
+  color: var(--ink);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  padding: 0.3rem 0.6rem;
+  border-radius: 999px;
+}
+
+/* Sold pieces stay in the grid, so the shop shows what has gone.
+   The band sweeps across the card once, as a response to the sale. */
+.card--sold .card__media img {
+  filter: grayscale(0.7) brightness(0.9);
+  transition: filter 600ms var(--ease-out);
+}
+
+.card--sold .card__media::after {
+  content: "";
+  position: absolute;
+  inset: -20% -40%;
+  background: linear-gradient(
+    115deg,
+    transparent 42%,
+    var(--indigo) 42%,
+    var(--indigo) 58%,
+    transparent 58%
+  );
+  transform: translateX(-120%) rotate(-6deg);
+  animation: sweep 900ms var(--ease-out) forwards;
+  animation-delay: var(--delay, 0ms);
+  opacity: 0.94;
+}
+
+.card--sold .card__media {
+  position: relative;
+}
+
+.card--sold .card__sold-label {
+  position: absolute;
+  left: 1rem;
+  bottom: calc(100% - 1.2rem);
+  transform: translateY(-50%);
+  background: var(--indigo);
+  color: #fff;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  z-index: 2;
+}
+
+@keyframes sweep {
+  to {
+    transform: translateX(0) rotate(-6deg);
+  }
+}
+
+/* ---------- Buttons: press feedback rather than decoration ---------- */
+
+.btn {
+  appearance: none;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+  background: var(--indigo);
+  color: #fff;
+  padding: 0.85rem 1.4rem;
+  border-radius: 999px;
+  text-decoration: none;
+  transition: background 200ms var(--ease-out), transform 160ms var(--ease-out);
+}
+
+.btn:hover {
+  background: var(--indigo-hover);
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn--ghost {
+  background: transparent;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.btn--ghost:hover {
+  background: var(--paper);
+}
+
+/* ---------- Cart drawer ---------- */
+
+.drawer-scrim {
+  position: fixed;
+  inset: 0;
+  background: rgb(21 22 28 / 0.35);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 300ms var(--ease-out);
+}
+
+.drawer-scrim[data-open="true"] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  height: 100%;
+  width: min(420px, 100%);
+  background: var(--paper);
+  padding: 1.5rem;
+  transform: translateX(100%);
+  transition: transform 420ms var(--ease-out);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.drawer[data-open="true"] {
+  transform: none;
+}
+
+/* Brief highlight on the item that was just added, so the user sees what changed. */
+.drawer__row--new {
+  /* Starts once the drawer has mostly slid in, so the highlight is seen. */
+  animation: flash 1400ms var(--ease-out) 300ms both;
+}
+
+.drawer__thumb {
+  flex: none;
+  width: 48px;
+  aspect-ratio: 4 / 5;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--ivory);
+}
+
+@keyframes flash {
+  from {
+    background: var(--indigo-tint);
+  }
+  to {
+    background: transparent;
+  }
+}
+
+/* ---------- Reduced motion: keep the layout, drop the movement ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- Small screens ---------- */
+
+@media (max-width: 760px) {
+  .hero {
+    grid-template-columns: 1fr;
+  }
+  .hero__stack {
+    height: 320px;
+  }
+}
+
+/* ---------- Admin ---------- */
+
+.admin-shell {
+  min-height: 100vh;
+}
+
+.admin-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.admin-bar nav {
+  display: flex;
+  gap: 1.1rem;
+  flex-wrap: wrap;
+  font-size: var(--text-sm);
+}
+
+.notice,
+.error {
+  padding: 0.8rem 1rem;
+  border-radius: var(--radius);
+  font-size: var(--text-sm);
+  margin: 1rem 0;
+}
+
+.notice {
+  background: var(--indigo-tint);
+  color: var(--indigo-hover);
+}
+
+.error {
+  background: #fdecea;
+  color: #8a1c13;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--paper);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.table th,
+.table td {
+  text-align: left;
+  padding: 0.75rem 0.9rem;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--text-sm);
+  vertical-align: top;
+}
+
+.table th {
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+.table tr:last-child td {
+  border-bottom: 0;
+}
+
+.pill {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  background: var(--indigo-tint);
+  color: var(--indigo-hover);
+}
+
+.pill--attention {
+  background: var(--saffron);
+  color: var(--ink);
+}
+
+.field-input {
+  font: inherit;
+  padding: 0.7rem 0.9rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--paper);
+  width: 100%;
+}
+
+.panel {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 1.3rem;
+}
+
+/* ---------- Product admin: grid, dialog and photo uploader ---------- */
+
+.admin-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1rem;
+}
+
+.admin-card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform 300ms var(--ease-out), box-shadow 300ms var(--ease-out);
+}
+
+.admin-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lift);
+}
+
+.admin-card--sold {
+  opacity: 0.75;
+}
+
+.admin-card__media {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  background: var(--indigo-tint);
+  display: grid;
+  place-items: center;
+}
+
+.admin-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.admin-card__media .pill {
+  position: absolute;
+  top: 0.6rem;
+  left: 0.6rem;
+}
+
+.admin-card__empty {
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+.admin-card__body {
+  padding: 0.9rem 1rem 1rem;
+  display: grid;
+  gap: 0.2rem;
+}
+
+.piece-dialog {
+  border: 0;
+  border-radius: var(--radius-lg);
+  padding: 0;
+  width: min(680px, calc(100vw - 2rem));
+  max-height: calc(100vh - 2rem);
+  /* On phones, dvh leaves out the browser bars so the bottom stays reachable. */
+  max-height: calc(100dvh - 2rem);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 30px 80px -30px rgb(21 22 28 / 0.5);
+}
+
+.piece-dialog::backdrop {
+  background: rgb(21 22 28 / 0.35);
+  animation: fade-in 260ms var(--ease-out);
+}
+
+.piece-dialog[open] {
+  animation: dialog-in 360ms var(--ease-out);
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.piece-dialog__form {
+  padding: 1.5rem;
+  display: grid;
+  gap: 1.2rem;
+  overflow: auto;
+  max-height: calc(100vh - 2rem);
+  max-height: calc(100dvh - 2rem);
+}
+
+.piece-dialog__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0.9rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.35rem;
+  font-size: var(--text-sm);
+}
+
+.field > span {
+  font-weight: 600;
+}
+
+.photos {
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  padding: 1rem;
+  display: grid;
+  gap: 0.8rem;
+}
+
+.photos legend {
+  font-weight: 600;
+  font-size: var(--text-sm);
+  padding: 0 0.3rem;
+}
+
+.photos__grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 0.6rem;
+}
+
+.photos__tile,
+.photos__tile-img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+.photos__tile {
+  position: relative;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.photos__keep {
+  position: absolute;
+  left: 0.4rem;
+  bottom: 0.4rem;
+  background: var(--paper);
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+  font-size: var(--text-xs);
+  display: inline-flex;
+  gap: 0.3rem;
+  align-items: center;
+}
+
+.photos__drop {
+  display: grid;
+  place-items: center;
+  gap: 0.2rem;
+  padding: 1.2rem;
+  border-radius: var(--radius);
+  background: var(--ivory);
+  text-align: center;
+  cursor: pointer;
+  transition: background 220ms var(--ease-out);
+}
+
+.photos__drop:hover,
+.photos__drop:focus-within {
+  background: var(--indigo-tint);
+}
+
+.photos__drop input[type="file"] {
+  font-size: var(--text-sm);
+}
+
+.photos__drop small {
+  color: var(--ink-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .piece-dialog[open],
+  .piece-dialog::backdrop {
+    animation: none;
+  }
+}
+
+/* Screen-reader-only text: visible to assistive tech, hidden on screen. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ======================================================================
+   Storefront: header, art panels, countdown, marquee, editorial grid, sets
+   ====================================================================== */
+
+/* ---------- Header ---------- */
+
+.site-header {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  flex-wrap: wrap;
+  padding-block: 1rem;
+}
+
+/* Every header control is at least 44px tall, so it is easy to tap. */
+.site-header__brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  font-weight: 700;
+  font-size: var(--text-lg);
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+/* Desktop and tablet (760px and up): shop links, then wholesale account links, then the bag. */
+.site-menu {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-left: auto;
+}
+
+.site-header__nav,
+.site-header__account {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: var(--text-sm);
+}
+
+/* A thin rule separates shopping from the wholesale account links. */
+.site-header__account {
+  padding-left: 0.5rem;
+  margin-left: 0.25rem;
+  border-left: 1px solid var(--line);
+}
+
+.site-header__nav a,
+.site-header__account a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 0.65rem;
+  border-radius: 999px;
+  white-space: nowrap;
+  transition: background 200ms var(--ease-out);
+}
+
+.site-header__nav a:hover,
+.site-header__account a:hover {
+  background: var(--paper);
+}
+
+.site-header__apply {
+  font-weight: 600;
+  color: var(--indigo);
+}
+
+.menu-button {
+  display: none;
+}
+
+/* Small tablets (760px to 959px): tighter spacing so all the links and the bag fit on
+   one row. Each link keeps its 44px height. */
+@media (min-width: 760px) and (max-width: 959px) {
+  .site-header {
+    column-gap: 0.5rem;
+  }
+  .site-menu,
+  .site-header__nav,
+  .site-header__account {
+    gap: 0;
+  }
+  .site-header__nav a,
+  .site-header__account a {
+    padding-inline: 0.45rem;
+  }
+  .site-header__account {
+    padding-left: 0.3rem;
+    margin-left: 0.15rem;
+  }
+}
+
+/* Under 760px: brand on the left; Menu and Bag on the right and always visible.
+   The links open in a panel below the header row. */
+@media (max-width: 759px) {
+  .menu-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    margin-left: auto;
+    padding: 0.45rem 0.95rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--paper);
+    box-shadow: inset 0 0 0 1px var(--line);
+    font: inherit;
+    font-weight: 600;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  /* Three short bars. The open state shows as a filled button, not a new icon. */
+  .menu-button::before {
+    content: "";
+    width: 14px;
+    height: 10px;
+    background: linear-gradient(currentColor 0 0) top / 100% 2px no-repeat,
+      linear-gradient(currentColor 0 0) center / 100% 2px no-repeat,
+      linear-gradient(currentColor 0 0) bottom / 100% 2px no-repeat;
+  }
+  .menu-button[aria-expanded="true"] {
+    background: var(--ink);
+    color: var(--paper);
+    box-shadow: none;
+  }
+  .site-menu {
+    order: 3;
+    flex-basis: 100%;
+    margin-left: 0;
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+    padding: 0.5rem;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+  }
+  .site-menu[data-open="true"] {
+    display: flex;
+    animation: dialog-in 260ms var(--ease-out);
+  }
+  .site-header__nav,
+  .site-header__account {
+    flex-direction: column;
+    align-items: stretch;
+    font-size: var(--text-base);
+  }
+  .site-header__account {
+    padding: 0.5rem 0 0;
+    margin: 0;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .site-header__nav a,
+  .site-header__account a {
+    padding-inline: 0.9rem;
+    border-radius: var(--radius);
+  }
+  .site-header__nav a:hover,
+  .site-header__account a:hover {
+    background: var(--ivory);
+  }
+}
+
+.bag-button {
+  appearance: none;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0.45rem 0.55rem 0.45rem 0.9rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.bag-button__count {
+  min-width: 1.6rem;
+  height: 1.6rem;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--saffron);
+  color: var(--ink);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Piece art: a photo, or a designed colour panel ---------- */
+
+.art__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Before the page's script runs, a broken photo would show the browser's broken-image
+   icon and alt text. Browsers only draw ::after on an <img> when it failed to load, so
+   this paints the piece's colour over it until SafeImage swaps in the full panel. */
+.safe-img {
+  position: relative;
+  color: transparent;
+}
+
+.safe-img::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--panel, var(--ivory));
+}
+
+/* Text sits near the top, where the panel colour is solid, and is set at the
+   WCAG "large text" size (bold, 18.66px or more) so it keeps AA contrast. */
+.art {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 3rem 1.1rem 1rem;
+}
+
+.art__name {
+  font-weight: 700;
+  font-size: 1.35rem;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.art__meta {
+  font-weight: 600;
+  font-size: 1.2rem;
+}
+
+/* In small swatches the name sits next to the art, so the panel shows colour only. */
+.swatch .art__name,
+.swatch .art__meta,
+.set-dialog__thumb .art__name,
+.set-dialog__thumb .art__meta,
+.drawer__thumb .art__name,
+.drawer__thumb .art__meta {
+  display: none;
+}
+
+.card--sold .art {
+  filter: grayscale(0.7) brightness(0.9);
+}
+
+/* ---------- Countdown ---------- */
+
+.countdown {
+  margin-top: 2rem;
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  padding: 0.7rem 1rem;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.countdown__label {
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+}
+
+.countdown__digits {
+  display: inline-flex;
+  gap: 0.55rem;
+  font-weight: 700;
+  font-size: var(--text-lg);
+  font-variant-numeric: tabular-nums;
+}
+
+.countdown__digits small {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--ink-soft);
+  margin-left: 1px;
+}
+
+/* ---------- Category marquee ---------- */
+
+.marquee {
+  overflow: hidden;
+  border-block: 1px solid var(--line);
+  background: var(--paper);
+  padding-block: 1rem;
+}
+
+.marquee__track {
+  display: flex;
+  width: max-content;
+  animation: marquee 45s linear infinite;
+}
+
+/* Pausing on hover lets people read it. */
+.marquee:hover .marquee__track {
+  animation-play-state: paused;
+}
+
+.marquee__list {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.marquee__list li {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  padding-right: 2rem;
+  font-size: var(--text-xl);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.marquee__list li::after {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--saffron);
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ---------- Sections ---------- */
+
+.section {
+  padding-block: clamp(3rem, 7vw, 5rem) 1rem;
+}
+
+.section__head {
+  display: grid;
+  gap: 0.6rem;
+  margin-bottom: 1.8rem;
+}
+
+.section__head h2 {
+  font-size: var(--text-xl);
+}
+
+.section__head p,
+.empty {
+  color: var(--ink-soft);
+}
+
+#pieces {
+  padding-bottom: 5rem;
+}
+
+/* ---------- Editorial grid ---------- */
+
+.grid--editorial {
+  grid-auto-flow: dense;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+}
+
+.card__media {
+  position: relative;
+}
+
+.card__note {
+  margin-top: 0.6rem;
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+.card__add {
+  margin-top: 0.6rem;
+  width: 100%;
+}
+
+/* The press confirms itself: a quick colour change and a small pop. */
+.card__add.is-added {
+  background: var(--saffron);
+  color: var(--ink);
+  animation: added-pop 360ms var(--ease-out);
+}
+
+@keyframes added-pop {
+  40% {
+    transform: scale(1.04);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* Phones from 360px: two pieces per row instead of one long column, with a
+   tighter card. The colour panel drops its text here because the name and
+   colour sit right below it. Narrower than 360px stays one column. */
+@media (min-width: 360px) and (max-width: 559px) {
+  .grid--editorial {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+  .grid--editorial .card:not(.card--featured) .card__body {
+    padding: 0.7rem 0.75rem 0.85rem;
+  }
+  .grid--editorial .card:not(.card--featured) .card__name {
+    font-size: var(--text-base);
+  }
+  .grid--editorial .card:not(.card--featured) .card__meta,
+  .grid--editorial .card:not(.card--featured) .card__note {
+    font-size: var(--text-xs);
+  }
+  .grid--editorial .card:not(.card--featured) .card__add {
+    min-height: 44px;
+    padding: 0.6rem 0.5rem;
+    font-size: var(--text-sm);
+  }
+  .grid--editorial .card:not(.card--featured) .art__name,
+  .grid--editorial .card:not(.card--featured) .art__meta {
+    display: none;
+  }
+  .grid--editorial .card:not(.card--featured) .stamp {
+    top: 0.55rem;
+    left: 0.55rem;
+  }
+}
+
+/* Phones under 600px: sets become a swipeable row. The next card peeks in at
+   the edge so it's clear there is more. The row scrolls on its own, never the page. */
+@media (max-width: 599px) {
+  .sets-grid {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: min(82%, 300px);
+    gap: 0.9rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 1.25rem;
+    /* Run edge to edge of the screen, matching the container's 1.25rem gutter. */
+    margin-inline: -1.25rem;
+    padding: 0.5rem 1.25rem 1rem;
+    scrollbar-width: thin;
+  }
+  .sets-grid > .setcard {
+    scroll-snap-align: start;
+  }
+  .setcard__swatches {
+    height: 180px;
+  }
+}
+
+/* The featured piece spans two columns once there are two. */
+@media (min-width: 360px) {
+  .card--featured {
+    grid-column: span 2;
+  }
+  .card--featured .card__media {
+    aspect-ratio: 8 / 5;
+  }
+}
+
+/* On wide screens it also spans two rows and the photo fills the extra height. */
+@media (min-width: 1024px) {
+  .card--featured {
+    grid-row: span 2;
+  }
+  .card--featured .card__media {
+    aspect-ratio: auto;
+    flex: 1;
+  }
+  .card--featured .card__name {
+    font-size: var(--text-xl);
+  }
+}
+
+/* ---------- Sets ---------- */
+
+.sets-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 1.25rem;
+}
+
+.setcard__button {
+  appearance: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+  overflow: hidden;
+  transition: transform 320ms var(--ease-out), box-shadow 320ms var(--ease-out);
+}
+
+.setcard__button:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lift);
+}
+
+.setcard__swatches {
+  position: relative;
+  display: block;
+  height: 210px;
+  background: linear-gradient(160deg, var(--indigo-tint), var(--ivory));
+}
+
+.swatch {
+  position: absolute;
+  top: calc(14% + var(--i) * 4%);
+  left: calc(8% + var(--i) * 26%);
+  width: 36%;
+  aspect-ratio: 4 / 5;
+  border-radius: var(--radius);
+  border: 3px solid var(--paper);
+  background: var(--paper);
+  box-shadow: var(--shadow-lift);
+  overflow: hidden;
+  rotate: calc((var(--i) - 1) * 6deg);
+  transition: rotate 420ms var(--ease-out), translate 420ms var(--ease-out);
+}
+
+/* Two-piece sets sit centred rather than leaving a gap on the right. */
+.setcard__swatches[data-count="2"] .swatch {
+  left: calc(20% + var(--i) * 26%);
+}
+
+/* The swatches fan out under the pointer or keyboard focus. */
+.setcard__button:hover .swatch,
+.setcard__button:focus-visible .swatch {
+  rotate: calc((var(--i) - 1) * 10deg);
+  translate: 0 -6px;
+}
+
+.setcard__body {
+  display: grid;
+  gap: 0.2rem;
+  padding: 1rem 1.1rem 1.2rem;
+}
+
+.setcard__name {
+  font-weight: 600;
+  font-size: var(--text-lg);
+  letter-spacing: -0.01em;
+}
+
+.setcard__cta {
+  margin-top: 0.5rem;
+  font-weight: 600;
+  color: var(--indigo);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.set-dialog__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 1rem;
+}
+
+.set-dialog__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.7rem;
+}
+
+.set-dialog__row {
+  display: grid;
+  grid-template-columns: 64px 1fr auto;
+  gap: 0.9rem;
+  align-items: center;
+  padding: 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.set-dialog[open] .set-dialog__row {
+  animation: reveal var(--dur) var(--ease-out) both;
+  opacity: 0;
+  transform: translateY(16px);
+}
+
+.set-dialog[open] .set-dialog__row:nth-child(2) { animation-delay: 60ms; }
+.set-dialog[open] .set-dialog__row:nth-child(3) { animation-delay: 120ms; }
+
+.set-dialog__thumb {
+  display: block;
+  aspect-ratio: 4 / 5;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--ivory);
+}
+
+.set-dialog__info {
+  display: grid;
+  gap: 0.05rem;
+}
+
+.set-dialog__price {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.set-dialog__sum {
+  margin: 0;
+  display: grid;
+  gap: 0.35rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.set-dialog__sum div {
+  display: flex;
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}
+
+.set-dialog__sum dt {
+  color: var(--ink-soft);
+}
+
+.set-dialog__sum dd {
+  margin: 0;
+}
+
+.set-dialog__saving dd {
+  font-weight: 700;
+  color: var(--indigo);
+}
+
+/* Builds on the shared .pill: the solid indigo used for "Sold" across the shop. */
+.pill--sold {
+  background: var(--indigo);
+  color: #fff;
+}
+
+/* ---------- Trending ---------- */
+
+/* Four pieces: two per row, then one row of four on wide screens. A fixed count
+   avoids three-up widths leaving one card alone on a second row. */
+.grid--trending {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 359px) {
+  .grid--trending {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .grid--trending {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* ---------- Footer ---------- */
+
+.site-footer {
+  margin-top: 2rem;
+  padding-block: 3.5rem 2rem;
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+  font-size: var(--text-sm);
+}
+
+.site-footer__grid {
+  display: grid;
+  grid-template-columns: 1.6fr repeat(3, 1fr);
+  gap: 2rem;
+}
+
+.site-footer ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.15rem;
+}
+
+/* Footer links are full-height rows so they are easy to tap. */
+.site-footer__grid nav a,
+.site-footer__contact a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.site-footer__brand {
+  font-size: var(--text-lg);
+}
+
+.site-footer__about p {
+  margin-top: 0.6rem;
+  color: var(--ink-soft);
+}
+
+.site-footer ul.site-footer__contact {
+  margin-top: 0.6rem;
+}
+
+.site-footer__heading {
+  font-size: var(--text-base);
+  margin-bottom: 0.4rem;
+}
+
+.site-footer__help {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 2rem;
+  margin-top: 2.5rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--line);
+}
+
+.site-footer__help p {
+  color: var(--ink-soft);
+  margin-top: 0.4rem;
+}
+
+.site-footer ul.site-footer__cutoffs {
+  margin-top: 0.5rem;
+  gap: 0.3rem;
+}
+
+.site-footer__cutoffs li {
+  padding-left: 1rem;
+  position: relative;
+}
+
+.site-footer__cutoffs li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: var(--saffron);
+}
+
+/* Jumping to a help section from a footer link briefly highlights it. */
+.site-footer__help section:target {
+  animation: flash 1400ms var(--ease-out);
+  border-radius: var(--radius);
+}
+
+.site-footer__help section:focus {
+  outline: none;
+}
+
+.site-footer__legal {
+  margin-top: 2.5rem;
+  color: var(--ink-soft);
+  font-size: var(--text-xs);
+}
+
+@media (max-width: 899px) {
+  .site-footer__grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .site-footer__about {
+    grid-column: 1 / -1;
+  }
+  .site-footer__help {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 479px) {
+  .site-footer__grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem 1rem;
+  }
+}
+
+/* ---------- Admin: piece form extras ---------- */
+
+.checkbox-field {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.checkbox-field input {
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-top: 0.1rem;
+  accent-color: var(--indigo);
+}
+
+.checkbox-field small {
+  display: block;
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+.photos__missing {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  padding: 0.5rem;
+  background: var(--ivory);
+  color: var(--ink-soft);
+  font-size: var(--text-xs);
+  text-align: center;
+}
+
+/* ---------- Descriptions: pieces, sets and bundles ---------- */
+
+/* Line breaks the seller types are kept. */
+.card__details p,
+.setcard__desc,
+.set-dialog__desc,
+.set-dialog__piece-desc,
+.bundle__desc,
+.admin-description {
+  white-space: pre-line;
+}
+
+.card__details {
+  margin-top: 0.35rem;
+  font-size: var(--text-sm);
+}
+
+.card__details summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--indigo);
+  cursor: pointer;
+  list-style: none;
+}
+
+.card__details summary::-webkit-details-marker {
+  display: none;
+}
+
+/* A small chevron drawn in CSS that turns when the details open. */
+.card__details summary::after {
+  content: "";
+  width: 0.45rem;
+  height: 0.45rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 240ms var(--ease-out);
+}
+
+.card__details[open] summary::after {
+  transform: translateY(1px) rotate(-135deg);
+}
+
+.card__details p {
+  color: var(--ink-soft);
+  line-height: 1.5;
+  padding-bottom: 0.2rem;
+}
+
+.card__details[open] p {
+  animation: dialog-in 260ms var(--ease-out);
+}
+
+.setcard__desc {
+  margin-top: 0.35rem;
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+.set-dialog__desc {
+  margin-top: 0.5rem;
+  max-width: 52ch;
+}
+
+.set-dialog__piece-desc {
+  margin-top: 0.25rem;
+  color: var(--ink-soft);
+  font-size: var(--text-xs);
+  line-height: 1.45;
+}
+
+.bundle__desc {
+  margin-top: 0.4rem;
+  font-size: var(--text-sm);
+  max-width: 60ch;
+}
+
+.admin-description {
+  margin-top: 0.5rem;
+  font-size: var(--text-sm);
+  max-width: 62ch;
+}
+
+.admin-description em {
+  color: var(--ink-soft);
+}
+
+.admin-edit {
+  margin-top: 0.4rem;
+}
+
+.admin-edit summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  font-size: var(--text-sm);
+  color: var(--indigo);
+  cursor: pointer;
+}
+
+.admin-edit__form {
+  display: grid;
+  gap: 0.7rem;
+  justify-items: start;
+  margin-top: 0.4rem;
+}
+
+.admin-edit__form .field {
+  width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card__details summary::after {
+    transition: none;
+  }
+}
+
+/* ---------- Retail accounts ---------- */
+
+.account-auth {
+  max-width: 460px;
+  padding-block: 3.5rem 5rem;
+}
+
+.account-auth h1,
+.account-page h1 {
+  font-size: var(--text-xl);
+}
+
+.account-auth__lede,
+.account-page__lede {
+  margin-top: 0.6rem;
+  color: var(--ink-soft);
+}
+
+.account-auth__alt {
+  margin-top: 1.6rem;
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+.account-form {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.6rem;
+}
+
+.account-form .error {
+  margin: 0;
+}
+
+.field-hint {
+  color: var(--ink-soft);
+  font-weight: 400;
+}
+
+.field-error {
+  color: #8a1c13;
+  font-weight: 600;
+}
+
+.account-page {
+  display: grid;
+  gap: 2rem;
+  max-width: 760px;
+  padding-block: 3rem 5rem;
+}
+
+.account-page__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.account-page__eyebrow {
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+  margin-bottom: 0.3rem;
+}
+
+.account-page__h2 {
+  font-size: var(--text-lg);
+  margin-bottom: 1rem;
+}
+
+.account-page .notice {
+  margin: 0;
+}
+
+.account-offer {
+  display: grid;
+  gap: 0.8rem;
+  justify-items: start;
+}
+
+.account-offer h2,
+.save-card h2 {
+  font-size: var(--text-lg);
+}
+
+.account-offer p,
+.save-card > p {
+  color: var(--ink-soft);
+}
+
+.order-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.order-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 1rem 1.1rem;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  transition: transform 320ms var(--ease-out), box-shadow 320ms var(--ease-out);
+}
+
+.order-row:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lift);
+}
+
+.order-row__main {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.order-row__code {
+  font-weight: 600;
+  font-size: var(--text-lg);
+}
+
+.order-row__pieces {
+  font-size: var(--text-sm);
+}
+
+.order-row__side {
+  display: grid;
+  justify-items: end;
+  align-content: start;
+  gap: 0.4rem;
+}
+
+.order-row__total {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Status pills reuse the palette: saffron for "your move", indigo for done. */
+.status {
+  display: inline-block;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  background: var(--indigo-tint);
+  color: var(--indigo-hover);
+}
+
+.status--pending {
+  background: var(--saffron);
+  color: var(--ink);
+}
+
+.status--paid,
+.status--shipped {
+  background: var(--indigo);
+  color: #fff;
+}
+
+.status--released,
+.status--cancelled {
+  background: var(--ivory);
+  color: var(--ink-soft);
+}
+
+.save-card {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.save-card .account-form {
+  margin-top: 0.4rem;
+}
+
+.save-card__actions {
+  display: flex;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 479px) {
+  .order-row__side {
+    justify-items: start;
+    grid-auto-flow: column;
+    align-items: center;
+  }
+}
+
+/* ---------- Storefront small screens ---------- */
+
+@media (max-width: 760px) {
+  .hero__backdrop {
+    inset: 0 0 4% 22%;
+  }
+  .hero__card {
+    width: 54%;
+    height: 70%;
+  }
+  .marquee__list li {
+    font-size: var(--text-lg);
+  }
+}
+
+/* ---------- Storefront reduced motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  /* The marquee stops and becomes a plain, wrapping list. */
+  .marquee__track {
+    animation: none;
+    width: auto;
+  }
+  .marquee__list:first-child {
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 0.4rem;
+    padding-inline: 1rem;
+  }
+  .marquee__list[aria-hidden="true"] {
+    display: none;
+  }
+  .hero__card,
+  .swatch,
+  .setcard__button {
+    transition: none;
+  }
+}
