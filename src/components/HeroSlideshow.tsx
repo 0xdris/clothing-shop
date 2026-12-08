@@ -3,10 +3,11 @@
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { SafeImage } from "./SafeImage.tsx";
 
-// The hero's photo: up to five catalogue photos that crossfade every six seconds.
+// The hero's photo: up to five catalogue photos that crossfade every four seconds.
 // The server chooses the photos; this file only decides which one is showing.
 //
-// - The first photo is preloaded. The rest are added once the page has loaded.
+// - The first photo is preloaded. After the page has loaded, each photo is fetched one
+//   slide ahead, so a fade never waits on a download.
 // - It pauses while the pointer is over the hero or the tab is hidden.
 // - With reduced motion it never advances on its own and the photo doesn't drift;
 //   the dots and arrow keys still change it.
@@ -17,7 +18,7 @@ export interface HeroSlide {
   name: string;
 }
 
-const INTERVAL_MS = 6000;
+const INTERVAL_MS = 4000;
 
 export function HeroSlideshow({ slides, className, style }: {
   slides: HeroSlide[];
@@ -29,6 +30,9 @@ export function HeroSlideshow({ slides, className, style }: {
   const ref = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
   const [restLoaded, setRestLoaded] = useState(false);
+  // Slides that have been added to the page. Once added a slide stays, so the one
+  // fading out is never removed mid-fade and nothing is fetched twice.
+  const [mounted, setMounted] = useState<number[]>([0]);
   const [hovered, setHovered] = useState(false);
   const [tabHidden, setTabHidden] = useState(false);
   const [reduced, setReduced] = useState(false);
@@ -75,8 +79,14 @@ export function HeroSlideshow({ slides, className, style }: {
     return () => document.removeEventListener("visibilitychange", update);
   }, []);
 
-  // One timer per slide. Any change (a new slide, a pause ending) starts a fresh six
-  // seconds. It waits for the other photos, so it never fades to an empty frame.
+  // Add the showing slide and, once the page has loaded, the one after it.
+  useEffect(() => {
+    const want = restLoaded ? [active, (active + 1) % count] : [active];
+    setMounted((m) => (want.every((i) => m.includes(i)) ? m : [...new Set([...m, ...want])]));
+  }, [active, restLoaded, count]);
+
+  // One timer per slide. Any change (a new slide, a pause ending) starts a fresh four
+  // seconds. It waits for the page to load, so the next photo has been fetched first.
   const paused = hovered || tabHidden;
   useEffect(() => {
     if (!multi || reduced || paused || !restLoaded) return;
@@ -99,15 +109,15 @@ export function HeroSlideshow({ slides, className, style }: {
       {/* React moves this link into the document head, so the first photo loads early. */}
       {slides[0] && <link rel="preload" as="image" href={slides[0].src} fetchPriority="high" />}
       {slides.map((slide, i) =>
-        // The first photo is always there; the others join after page load, or at
-        // once if someone picks one before then.
-        i === 0 || restLoaded || i === active ? (
+        // The first photo is always there; the others join one slide ahead, or at
+        // once if someone picks one with a dot or arrow key.
+        mounted.includes(i) || i === active ? (
           <div key={`${i}-${slide.src}`} className={`hero__slide${i === active ? " is-active" : ""}`}>
             <SafeImage
               src={slide.src}
               alt={slide.name}
               fallback={null}
-              loading={i === 0 ? "eager" : "lazy"}
+              loading="eager"
               fetchPriority={i === 0 ? "high" : undefined}
             />
           </div>

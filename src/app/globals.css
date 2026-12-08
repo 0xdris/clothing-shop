@@ -28,6 +28,10 @@
   --display-md: clamp(2.4rem, 5.2vw, 4.25rem);
   --display-xl: clamp(3.1rem, 11.5vw, 10.5rem);
 
+  /* The sticky header's closed height (44px controls + padding + 1px rule). The hero
+     sizes itself from this, so change it here if the header changes. */
+  --header-height: 64px;
+
   /* Spacing between homepage sections. */
   --section-gap: clamp(4rem, 9vw, 7.5rem);
 
@@ -93,19 +97,24 @@ a {
 
 /* The first photo in stock sits top right. The headline runs the full width across
    its lower half, where the photo has faded into the ivory, so the type stays readable. */
+/* The hero fills the screen below the header, up to 720px. The text starts at the top. */
 .hero {
   position: relative;
   overflow: hidden;
+  min-height: min(calc(100svh - var(--header-height)), 720px);
   padding-bottom: clamp(3rem, 6vw, 5rem);
 }
 
-/* A fixed aspect ratio reserves the space, so nothing shifts as photos load. */
+/* The photo starts at the top of the hero with the text and runs its full height, so
+   it is never cut off at the bottom. Its width follows from a fixed 6:5 ratio, and the
+   hero's height doesn't depend on the photos, so nothing shifts as they load. */
 .hero__media {
   position: absolute;
   top: 0;
   right: 0;
-  width: min(62%, 860px);
+  height: 100%;
   aspect-ratio: 6 / 5;
+  max-width: 62%;
 }
 
 .hero__media:focus-visible {
@@ -135,7 +144,7 @@ a {
 
 .hero__slide {
   opacity: 0;
-  transition: opacity 900ms var(--ease-out);
+  transition: opacity 500ms var(--ease-out);
 }
 
 .hero__slide.is-active {
@@ -149,13 +158,13 @@ a {
   display: block;
 }
 
-/* Over its visible time (six seconds plus the fade) the photo settles from 1.04 to 1. */
+/* Over its visible time (four seconds plus the fade) the photo settles from 1.04 to 1. */
 .hero__slide img {
   transform-origin: center;
 }
 
 .hero__slide.is-active img {
-  animation: hero-drift 6900ms linear both;
+  animation: hero-drift 4500ms linear both;
 }
 
 .hero__media[data-paused="true"] .hero__slide.is-active img {
@@ -223,7 +232,7 @@ a {
 
 .hero__copy {
   position: relative;
-  padding-top: clamp(14rem, 27vw, 23rem);
+  padding-top: clamp(32px, 6vh, 72px);
   /* The copy's box covers the photo; only its text and controls take clicks,
      so the dots underneath stay reachable. */
   pointer-events: none;
@@ -278,18 +287,21 @@ a {
 
 @media (max-width: 759px) {
   /* Phones: the same reserved square, sitting behind the headline and softer. */
+  .hero {
+    min-height: 0;
+  }
   .hero__media {
     width: 100%;
+    height: auto;
+    max-width: none;
     aspect-ratio: 1 / 1;
   }
-  /* Full width here, so no left fade: only the bottom one, and the photo is softer. */
+  /* Full width here, so no left fade: only the bottom one. The text now sits on the
+     top of the photo, so the photo is kept soft enough for AA contrast. */
   .hero__slides {
-    opacity: 0.6;
+    opacity: 0.4;
     --fade-left: linear-gradient(#000, #000);
     --fade-bottom: linear-gradient(to bottom, #000 25%, rgb(0 0 0 / 0.2) 65%, transparent 92%);
-  }
-  .hero__copy {
-    padding-top: 13.5rem;
   }
   .hero__foot {
     grid-template-columns: minmax(0, 1fr);
@@ -297,6 +309,12 @@ a {
   .hero__foot > .reveal:last-child {
     grid-column: 1;
     grid-row: auto;
+  }
+}
+
+@media (max-width: 639px) {
+  .hero__copy {
+    padding-top: 24px;
   }
 }
 
@@ -1101,7 +1119,8 @@ a {
   align-items: center;
   gap: 0.25rem 0.75rem;
   flex-wrap: wrap;
-  padding-block: 0.6rem;
+  /* The closed header is exactly --header-height tall, rule included. */
+  min-height: calc(var(--header-height) - 1px);
 }
 
 /* Every header control is at least 44px tall, so it is easy to tap. */
@@ -1726,7 +1745,11 @@ a {
   margin-top: clamp(2.5rem, 6vw, 4.5rem);
 }
 
+/* Positioned, so screen-reader-only labels inside the cards (absolutely positioned)
+   stay inside this box. Without it they are placed against the page, escape the
+   swipe row's clipping on phones, and stretch the page sideways. */
 .sets-grid {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
   gap: 1.25rem;
@@ -3083,6 +3106,10 @@ a {
   }
   .hero__slide.is-active img {
     animation: none;
+  }
+  /* Slides switch at once: no fade. */
+  .hero__slide {
+    transition: none;
   }
   .card:hover,
   .setcard__button:hover,
