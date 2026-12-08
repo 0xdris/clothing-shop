@@ -114,10 +114,23 @@ a {
 
 /* ---------- Hero slideshow: crossfade, with a slow drift on the showing photo ---------- */
 
+/* All slides stack in one clipped box, so the drift's extra 4% never spills past
+   the edge. The fade is a mask on this box, so every slide dissolves into the
+   ivory the same way: transparent on the left and at the bottom, nothing drawn on top. */
 .hero__slides,
 .hero__slide {
   position: absolute;
   inset: 0;
+}
+
+.hero__slides {
+  overflow: hidden;
+  --fade-left: linear-gradient(to right, transparent 0%, rgb(0 0 0 / 0.6) 30%, #000 60%);
+  --fade-bottom: linear-gradient(to bottom, #000 20%, rgb(0 0 0 / 0.25) 62%, transparent 92%);
+  -webkit-mask-image: var(--fade-left), var(--fade-bottom);
+  -webkit-mask-composite: source-in;
+  mask-image: var(--fade-left), var(--fade-bottom);
+  mask-composite: intersect;
 }
 
 .hero__slide {
@@ -137,6 +150,10 @@ a {
 }
 
 /* Over its visible time (six seconds plus the fade) the photo settles from 1.04 to 1. */
+.hero__slide img {
+  transform-origin: center;
+}
+
 .hero__slide.is-active img {
   animation: hero-drift 6900ms linear both;
 }
@@ -204,20 +221,6 @@ a {
   outline-offset: 0;
 }
 
-/* The fade sits on the container, over every slide: from the ivory on the left and
-   at the bottom, plus a light veil overall. */
-.hero__media::after {
-  content: "";
-  position: absolute;
-  z-index: 1;
-  pointer-events: none;
-  inset: 0;
-  background:
-    linear-gradient(to bottom, rgb(246 242 234 / 0) 20%, rgb(246 242 234 / 0.75) 62%, var(--ivory) 92%),
-    linear-gradient(to right, var(--ivory) 0%, rgb(246 242 234 / 0.4) 30%, rgb(246 242 234 / 0) 60%),
-    rgb(246 242 234 / 0.12);
-}
-
 .hero__copy {
   position: relative;
   padding-top: clamp(14rem, 27vw, 23rem);
@@ -279,13 +282,11 @@ a {
     width: 100%;
     aspect-ratio: 1 / 1;
   }
+  /* Full width here, so no left fade: only the bottom one, and the photo is softer. */
   .hero__slides {
     opacity: 0.6;
-  }
-  .hero__media::after {
-    background:
-      linear-gradient(to bottom, rgb(246 242 234 / 0) 25%, rgb(246 242 234 / 0.8) 65%, var(--ivory) 92%),
-      rgb(246 242 234 / 0.12);
+    --fade-left: linear-gradient(#000, #000);
+    --fade-bottom: linear-gradient(to bottom, #000 25%, rgb(0 0 0 / 0.2) 65%, transparent 92%);
   }
   .hero__copy {
     padding-top: 13.5rem;
@@ -311,6 +312,18 @@ a {
   to {
     opacity: 1;
     transform: none;
+  }
+}
+
+/* The headline fades in where it stands: no rise, so it never moves on load. */
+.hero__title.reveal {
+  transform: none;
+  animation-name: reveal-fade;
+}
+
+@keyframes reveal-fade {
+  to {
+    opacity: 1;
   }
 }
 
