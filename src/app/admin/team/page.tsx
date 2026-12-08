@@ -17,7 +17,7 @@ export default async function TeamPage({
 
   return (
     <section style={{ display: "grid", gap: "1.5rem" }}>
-      <h1 style={{ fontSize: "var(--text-xl)" }}>Team</h1>
+      <h1 className="admin-title">Team</h1>
       <p style={{ color: "var(--ink-soft)", maxWidth: "62ch" }}>
         The owner always has every permission. For each staff member, switch on only what they need.
       </p>

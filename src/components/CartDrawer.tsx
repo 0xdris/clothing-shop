@@ -22,55 +22,49 @@ export function CartDrawer() {
     <>
       <div className="drawer-scrim" data-open={open} onClick={() => setOpen(false)} aria-hidden="true" />
       <aside className="drawer" data-open={open} aria-label="Your bag" aria-hidden={!open} inert={!open}>
-        <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <h2 style={{ fontSize: "var(--text-xl)" }}>Your bag</h2>
+        <header className="drawer__head">
+          <h2 className="drawer__title">Your bag</h2>
           <button className="btn btn--ghost" onClick={() => setOpen(false)}>
             Keep shopping
           </button>
         </header>
 
         {lines.length === 0 ? (
-          <p style={{ color: "var(--ink-soft)" }}>Your bag is empty. Pick a piece or a set and it lands here.</p>
-        ) : (
-          <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", alignContent: "start", gap: "0.6rem", overflow: "auto", flex: 1 }}>
-            {lines.map((line) => (
-              <li
-                key={line.id}
-                className={line.id === lastAddedId ? "drawer__row--new" : undefined}
-                style={{ display: "flex", gap: "0.8rem", alignItems: "center", padding: "0.7rem", borderRadius: "var(--radius)" }}
-              >
-                <span className="drawer__thumb" aria-hidden="true">
-                  <PieceArt src={line.imageUrl} name={line.name} colour={line.colour ?? ""} alt="" />
-                </span>
-                <span style={{ flex: 1 }}>
-                  <strong style={{ display: "block" }}>{line.name}</strong>
-                  <span style={{ color: "var(--ink-soft)", fontSize: "var(--text-sm)", fontVariantNumeric: "tabular-nums" }}>
-                    {naira.format(line.priceNgn)}
-                  </span>
-                </span>
-                <button className="btn btn--ghost" onClick={() => remove(line.id)} aria-label={`Remove ${line.name}`}>
-                  Remove
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-
-        <footer style={{ display: "grid", gap: "0.8rem", borderTop: "1px solid var(--line)", paddingTop: "1rem" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 600 }}>
-            <span>Total</span>
-            <span style={{ fontVariantNumeric: "tabular-nums" }}>{naira.format(totalNgn)}</span>
+          <div className="empty-state drawer__empty">
+            <p>Your bag is empty. Pick a piece or a set and it lands here.</p>
+            <a href="/#pieces" className="btn" onClick={() => setOpen(false)}>See the pieces</a>
           </div>
-          {lines.length === 0 ? (
-            <button className="btn" disabled style={{ opacity: 0.5 }}>
-              Continue to checkout
-            </button>
-          ) : (
-            <Link href="/checkout" className="btn" onClick={() => setOpen(false)} style={{ textAlign: "center", textDecoration: "none" }}>
-              Continue to checkout
-            </Link>
-          )}
-        </footer>
+        ) : (
+          <>
+            <ul className="drawer__list">
+              {lines.map((line) => (
+                <li key={line.id} className={`drawer__row${line.id === lastAddedId ? " drawer__row--new" : ""}`}>
+                  <span className="drawer__thumb" aria-hidden="true">
+                    <PieceArt src={line.imageUrl} name={line.name} colour={line.colour ?? ""} alt="" />
+                  </span>
+                  <span className="drawer__info">
+                    <strong>{line.name}</strong>
+                    <span className="drawer__price">{naira.format(line.priceNgn)}</span>
+                  </span>
+                  <button className="btn btn--ghost btn--sm" onClick={() => remove(line.id)} aria-label={`Remove ${line.name}`}>
+                    Remove
+                  </button>
+                </li>
+              ))}
+            </ul>
+
+            <footer className="drawer__foot">
+              <div className="drawer__total">
+                <span>Total</span>
+                <span className="drawer__total-amount">{naira.format(totalNgn)}</span>
+              </div>
+              <p className="drawer__note">Pay by bank transfer after you check out. Nothing is held until it&apos;s paid.</p>
+              <Link href="/checkout" className="btn btn--lg btn--block" onClick={() => setOpen(false)}>
+                Checkout
+              </Link>
+            </footer>
+          </>
+        )}
       </aside>
     </>
   );

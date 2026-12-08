@@ -9,10 +9,11 @@ export default async function ActivityPage() {
 
   return (
     <section style={{ display: "grid", gap: "1.2rem" }}>
-      <h1 style={{ fontSize: "var(--text-xl)" }}>Activity</h1>
+      <h1 className="admin-title">Activity</h1>
       {entries.length === 0 ? (
         <p className="panel" style={{ color: "var(--ink-soft)" }}>Nothing yet. Actions show up here as admins use the shop.</p>
       ) : (
+        <div className="table-wrap">
         <table className="table">
           <thead>
             <tr>
@@ -40,6 +41,7 @@ export default async function ActivityPage() {
             ))}
           </tbody>
         </table>
+        </div>
       )}
     </section>
   );

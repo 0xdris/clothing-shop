@@ -15,7 +15,7 @@ export default async function WholesalersPage({ searchParams }: { searchParams: 
 
   return (
     <section style={{ display: "grid", gap: "1.5rem" }}>
-      <h1 style={{ fontSize: "var(--text-xl)" }}>Wholesale applications</h1>
+      <h1 className="admin-title">Wholesale applications</h1>
       {error && <p role="alert" className="error">{error}</p>}
       {notice && <p role="status" className="notice">{notice}</p>}
 
@@ -25,7 +25,7 @@ export default async function WholesalersPage({ searchParams }: { searchParams: 
         <div key={a.id} className="panel" style={{ display: "grid", gap: "0.5rem" }}>
           <strong>{a.shopName}</strong>
           <span style={{ color: "var(--ink-soft)", fontSize: "var(--text-sm)" }}>
-            {a.fullName} · {a.phone} · {a.email} · {a.location}
+            {[a.fullName, a.phone, a.email, a.location].join(", ")}
           </span>
           {canDecide && (
             <div style={{ display: "flex", gap: "0.6rem", marginTop: "0.4rem" }}>
@@ -42,7 +42,7 @@ export default async function WholesalersPage({ searchParams }: { searchParams: 
           <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: "0.4rem" }}>
             {decided.map((a) => (
               <li key={a.id} style={{ fontSize: "var(--text-sm)" }}>
-                {a.shopName} · <span className="pill">{a.status}</span>
+                {a.shopName} <span className={`pill ${a.status === "approved" ? "pill--done" : "pill--muted"}`}>{a.status === "approved" ? "Approved" : "Rejected"}</span>
               </li>
             ))}
           </ul>

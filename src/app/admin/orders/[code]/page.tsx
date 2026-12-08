@@ -5,6 +5,7 @@ import { getOrder } from "../../../../lib/orderStore.ts";
 import { getItems } from "../../../../lib/itemStore.ts";
 import { confirmPayment, markShipped, cancelOrder } from "../../actions.ts";
 import { requirePermission } from "../../session.ts";
+import { OrderStatusBadge } from "../../../../components/admin/OrderStatusBadge.tsx";
 
 export const dynamic = "force-dynamic";
 const naira = new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", maximumFractionDigits: 0 });
@@ -24,26 +25,32 @@ export default async function AdminOrder({
   const items = await getItems(order.itemIds);
 
   const open = order.status === "pending" || order.status === "payment_reported";
+  const showConfirm = open && can(admin, "confirm_payments");
+  const showShip = order.status === "paid" && can(admin, "mark_shipped");
+  const showCancel = order.status !== "shipped" && order.status !== "cancelled" && can(admin, "cancel_orders");
 
   return (
-    <section style={{ display: "grid", gap: "1.5rem", maxWidth: "760px" }}>
-      <header>
-        <p style={{ color: "var(--ink-soft)", fontSize: "var(--text-sm)" }}>Order</p>
-        <h1 style={{ fontSize: "var(--text-xl)" }}>{order.code}</h1>
+    <section className="admin-order">
+      <header className="admin-order__head">
+        <div>
+          <p className="page__eyebrow">Order</p>
+          <h1 className="admin-title">{order.code}</h1>
+        </div>
+        <OrderStatusBadge status={order.status} />
       </header>
 
       {error && <p role="alert" className="error">{error}</p>}
       {notice && <p role="status" className="notice">{notice}</p>}
 
       <div className="panel" style={{ display: "grid", gap: "0.5rem" }}>
-        <p><strong>{order.customerName}</strong> · {order.phone}</p>
+        <h2 className="panel__title">Customer</h2>
+        <p><strong>{order.customerName}</strong>, {order.phone}</p>
         <p style={{ color: "var(--ink-soft)" }}>{order.deliveryAddress}</p>
-        <p>Status: <span className="pill">{order.status.replace("_", " ")}</span></p>
         {order.paidAt && <p style={{ color: "var(--ink-soft)", fontSize: "var(--text-sm)" }}>Paid {new Date(order.paidAt).toLocaleString("en-NG", { timeZone: "Africa/Lagos" })}</p>}
       </div>
 
       <div className="panel">
-        <h2 style={{ fontSize: "var(--text-lg)", marginBottom: "0.8rem" }}>Pieces</h2>
+        <h2 className="panel__title" style={{ marginBottom: "0.8rem" }}>Pieces</h2>
         <ul style={{ margin: 0, paddingLeft: "1.1rem", display: "grid", gap: "0.35rem" }}>
           {order.itemIds.map((id) => {
             const item = items.get(id);
@@ -60,23 +67,26 @@ export default async function AdminOrder({
         <p style={{ marginTop: "1rem", fontWeight: 600 }}>Total {naira.format(order.totalNgn)}</p>
       </div>
 
-      <div style={{ display: "flex", gap: "0.7rem", flexWrap: "wrap" }}>
-        {open && can(admin, "confirm_payments") && (
+      {/* Stays at the bottom of the screen while the order is read, so the next step is always in reach. */}
+      {(showConfirm || showShip || showCancel) && (
+      <div className="admin-actions" role="group" aria-label="Order actions">
+        {showConfirm && (
           <form action={confirmPayment.bind(null, order.code)}>
             <button className="btn" type="submit">Confirm payment</button>
           </form>
         )}
-        {order.status === "paid" && can(admin, "mark_shipped") && (
+        {showShip && (
           <form action={markShipped.bind(null, order.code)}>
             <button className="btn" type="submit">Mark shipped</button>
           </form>
         )}
-        {order.status !== "shipped" && order.status !== "cancelled" && can(admin, "cancel_orders") && (
+        {showCancel && (
           <form action={cancelOrder.bind(null, order.code)}>
             <button className="btn btn--ghost" type="submit">Cancel order</button>
           </form>
         )}
       </div>
+      )}
     </section>
   );
 }

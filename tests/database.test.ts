@@ -8,6 +8,8 @@ import { getItem, sellItems, updateItem } from "../src/lib/itemStore.ts";
 import { saveImage } from "../src/lib/storage.ts";
 import { ensureSeeded, getDb } from "../src/lib/db.ts";
 import { GET as getPhoto } from "../src/app/api/photos/[id]/route.ts";
+import { GET as releaseCron } from "../src/app/api/cron/release-orders/route.ts";
+import { saveOrder } from "../src/lib/orderStore.ts";
 import { useTestDatabase } from "./helpers/db.ts";
 
 useTestDatabase();
@@ -71,6 +73,31 @@ test("A photo uploaded through saveImage can be read back through the photo rout
   assert.equal(missing.status, 404);
   const junk = await getPhoto(new Request("http://shop.test/api/photos/x"), { params: Promise.resolve({ id: "../../etc/passwd" }) });
   assert.equal(junk.status, 404);
+});
+
+test("The cron route releases overdue orders only when called with the secret", async () => {
+  const placedAt = "2026-01-05T09:00:00+01:00"; // long past its cutoff
+  await saveOrder({ code: "ORD-CRON01", customerType: "retail", customerName: "Cron", phone: "+2348000000000", deliveryAddress: "1 Test Street, Ikeja", placedAt, status: "pending", itemIds: [], totalNgn: 1000 });
+  const call = (auth?: string) => releaseCron(new Request("http://shop.test/api/cron/release-orders", auth ? { headers: { authorization: auth } } : {}));
+
+  const before = process.env.CRON_SECRET;
+  try {
+    delete process.env.CRON_SECRET;
+    assert.equal((await call("Bearer anything")).status, 401, "shut when no secret is configured");
+
+    process.env.CRON_SECRET = "cron-secret-for-tests-0123456789";
+    assert.equal((await call()).status, 401);
+    assert.equal((await call("Bearer wrong-secret-for-tests-000000")).status, 401);
+    assert.equal((await getOrder("ORD-CRON01"))?.status, "pending", "a refused call changes nothing");
+
+    const ok = await call("Bearer cron-secret-for-tests-0123456789");
+    assert.equal(ok.status, 200);
+    assert.deepEqual(await ok.json(), { released: 1 });
+    assert.equal((await getOrder("ORD-CRON01"))?.status, "released");
+  } finally {
+    if (before === undefined) delete process.env.CRON_SECRET;
+    else process.env.CRON_SECRET = before;
+  }
 });
 
 test("Seeding only fills empty collections, so the seller's edits survive a restart", async () => {

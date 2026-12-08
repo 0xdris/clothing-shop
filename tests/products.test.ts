@@ -48,5 +48,5 @@ test("Unsupported types and oversized files are refused before being read", asyn
   const big = new File([new Uint8Array(MAX_IMAGE_BYTES + 1)], "big.png", { type: "image/png" });
   const r = await saveImage(big);
   assert.equal(r.ok, false);
-  if (!r.ok) assert.match(r.error, /over 5 MB/);
+  if (!r.ok) assert.match(r.error, /over 3 MB/);
 });

@@ -31,7 +31,8 @@ export function ProductCard({ item, index, featured = false }: { item: Item; ind
 
   return (
     <article
-      className={`card reveal${sold ? " card--sold" : ""}${featured ? " card--featured" : ""}`}
+      className={`card${sold ? " card--sold" : ""}${featured ? " card--featured" : ""}`}
+      // --delay staggers the Sold band's sweep across the grid.
       style={{ ["--delay" as string]: `${Math.min(index, 8) * 60}ms` }}
     >
       {!sold && <span className="stamp">1 of 1</span>}

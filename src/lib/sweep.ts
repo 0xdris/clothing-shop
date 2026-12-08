@@ -1,9 +1,10 @@
 // Releases unpaid orders once their cutoff has passed. Items were never sold for
 // unpaid orders, so releasing just closes the order and frees the claim on the piece.
 //
-// Runs whenever an admin page loads and before a payment is confirmed. That covers
-// the seller's working hours. A scheduled job should run it too once hosting is set up,
-// so orders still close overnight.
+// Runs whenever the admin Orders page loads and before a payment is confirmed, so a late
+// payment is always refused in time. A Vercel Cron Job also calls it once a day through
+// app/api/cron/release-orders (see vercel.json), so orders still close overnight when nobody
+// opens the admin. There is no timer inside the server: on Vercel, functions only run on demand.
 import { listOrders, updateOrder } from "./orderStore.ts";
 import { releaseTimeForUnpaidOrder } from "./cutoffs.ts";
 

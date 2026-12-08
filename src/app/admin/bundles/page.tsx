@@ -15,13 +15,14 @@ export default async function BundlesPage({ searchParams }: { searchParams: Prom
 
   return (
     <section style={{ display: "grid", gap: "1.5rem" }}>
-      <h1 style={{ fontSize: "var(--text-xl)" }}>Wholesale bundles</h1>
+      <h1 className="admin-title">Wholesale bundles</h1>
       <p style={{ color: "var(--ink-soft)", maxWidth: "62ch" }}>
         Generic bundles for approved wholesalers. You pick the actual pieces for each order by hand.
       </p>
       {error && <p role="alert" className="error">{error}</p>}
       {notice && <p role="status" className="notice">{notice}</p>}
 
+      <div className="table-wrap">
       <table className="table">
         <thead>
           <tr>
@@ -41,7 +42,7 @@ export default async function BundlesPage({ searchParams }: { searchParams: Prom
               </td>
               <td>{b.pieces}</td>
               <td style={{ fontVariantNumeric: "tabular-nums" }}>{naira.format(b.pricePerBundleNgn)}</td>
-              <td><span className={`pill ${b.inStock ? "" : "pill--attention"}`}>{b.inStock ? "In stock" : "Out of stock"}</span></td>
+              <td><span className={`pill ${b.inStock ? "pill--done" : "pill--attention"}`}>{b.inStock ? "In stock" : "Out of stock"}</span></td>
               {canEdit && (
                 <td>
                   <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
@@ -58,6 +59,7 @@ export default async function BundlesPage({ searchParams }: { searchParams: Prom
           ))}
         </tbody>
       </table>
+      </div>
 
       <section style={{ display: "grid", gap: "0.7rem" }} aria-labelledby="bundle-details">
         <h2 id="bundle-details" style={{ fontSize: "var(--text-lg)" }}>Details</h2>

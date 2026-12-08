@@ -4,13 +4,14 @@
 import { randomUUID } from "node:crypto";
 import { GridFSBucket, type ObjectId } from "mongodb";
 import { getDb } from "./db.ts";
+import { formatMb, MAX_IMAGE_BYTES } from "./uploadLimits.ts";
 
 const ALLOWED: Record<string, string> = {
   "image/jpeg": "jpg",
   "image/png": "png",
   "image/webp": "webp",
 };
-export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+export { MAX_IMAGE_BYTES };
 
 export const PHOTO_BUCKET = "photos";
 // Photo ids are random UUIDs, so addresses can't be guessed or counted. GridFS types its
@@ -25,7 +26,7 @@ export async function saveImage(file: File): Promise<SaveResult> {
   if (!(file instanceof File) || file.size === 0) return { ok: false, error: "Choose an image to upload." };
   const ext = ALLOWED[file.type];
   if (!ext) return { ok: false, error: `${file.name}: use a JPG, PNG or WebP photo.` };
-  if (file.size > MAX_IMAGE_BYTES) return { ok: false, error: `${file.name}: the photo is over 5 MB. Try a smaller copy.` };
+  if (file.size > MAX_IMAGE_BYTES) return { ok: false, error: `${file.name}: the photo is over ${formatMb(MAX_IMAGE_BYTES)}. Try a smaller copy.` };
 
   // Check the file's actual bytes, not just the type the browser claims, so a renamed
   // file can't be stored as an image.

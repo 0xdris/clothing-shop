@@ -17,43 +17,59 @@ export function WholesaleOrderForm({ bundles }: { bundles: B[] }) {
   const remaining = Math.max(0, MIN - pieces);
   const set = (id: string, n: number) => setQty((q) => ({ ...q, [id]: Math.max(0, n) }));
 
+  if (bundles.length === 0) {
+    return (
+      <div className="empty-state">
+        <p>No bundles are listed right now. New stock goes up here first, so check back soon.</p>
+        <a href="/#pieces" className="btn">See the retail pieces</a>
+      </div>
+    );
+  }
+
   return (
-    <form action={action} style={{ display: "grid", gap: "1.4rem" }}>
-      <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: "0.7rem" }}>
+    <form action={action} className="wholesale-order">
+      <ul className="bundle-list">
         {bundles.map((b) => (
-          <li key={b.id} className="panel" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "1rem", flexWrap: "wrap", opacity: b.inStock ? 1 : 0.55, transition: "opacity 260ms var(--ease-out)" }}>
-            <div style={{ flex: "1 1 260px" }}>
-              <strong>{b.name}</strong>
-              <p style={{ color: "var(--ink-soft)", fontSize: "var(--text-sm)" }}>
-                {b.pieces} pieces · {naira.format(b.pricePerBundleNgn)} a bundle {b.inStock ? "" : "· out of stock"}
+          <li key={b.id} className={`bundle-row${b.inStock ? "" : " bundle-row--out"}`}>
+            <div className="bundle-row__info">
+              <strong className="bundle-row__name">{b.name}</strong>
+              <p className="bundle-row__meta">
+                {b.pieces} pieces, {naira.format(b.pricePerBundleNgn)} a bundle
               </p>
+              {!b.inStock && <span className="pill">Out of stock</span>}
               {b.description && <p className="bundle__desc">{b.description}</p>}
             </div>
-            <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }} role="group" aria-label={`Quantity of ${b.name}`}>
-              <button type="button" className="btn btn--ghost" onClick={() => set(b.id, (qty[b.id] ?? 0) - 1)} disabled={!b.inStock || !qty[b.id]} aria-label={`Fewer ${b.name}`}>−</button>
-              <output aria-live="polite" style={{ minWidth: "2ch", textAlign: "center", fontVariantNumeric: "tabular-nums" }}>{qty[b.id] ?? 0}</output>
-              <button type="button" className="btn btn--ghost" onClick={() => set(b.id, (qty[b.id] ?? 0) + 1)} disabled={!b.inStock} aria-label={`More ${b.name}`}>+</button>
+            <div className="stepper" role="group" aria-label={`Quantity of ${b.name}`}>
+              <button type="button" className="stepper__button" onClick={() => set(b.id, (qty[b.id] ?? 0) - 1)} disabled={!b.inStock || !qty[b.id]} aria-label={`Fewer ${b.name}`}>−</button>
+              <output aria-live="polite" className="stepper__value">{qty[b.id] ?? 0}</output>
+              <button type="button" className="stepper__button" onClick={() => set(b.id, (qty[b.id] ?? 0) + 1)} disabled={!b.inStock} aria-label={`More ${b.name}`}>+</button>
               <input type="hidden" name={`qty_${b.id}`} value={qty[b.id] ?? 0} />
             </div>
           </li>
         ))}
       </ul>
 
-      <div className="panel" style={{ display: "grid", gap: "0.4rem" }}>
-        <p>{pieces} pieces in this order</p>
-        <p style={{ color: remaining > 0 ? "var(--ink-soft)" : "var(--indigo)", fontWeight: 600 }} aria-live="polite">
+      <aside className="wholesale-summary" aria-label="Order total">
+        <div className="wholesale-summary__row">
+          <span>Pieces</span>
+          <strong className="tabular">{pieces}</strong>
+        </div>
+        <p className={`wholesale-summary__min${remaining > 0 ? "" : " is-met"}`} aria-live="polite">
           {remaining > 0 ? `Add ${remaining} more pieces to reach the minimum of ${MIN}.` : "Minimum met."}
         </p>
-        <p style={{ fontWeight: 600, fontVariantNumeric: "tabular-nums" }}>Total {naira.format(total)}</p>
-      </div>
+        <div className="wholesale-summary__row wholesale-summary__total">
+          <span>Total</span>
+          <span className="wholesale-summary__amount">{naira.format(total)}</span>
+        </div>
 
-      <label className="field">
-        <span>Delivery address</span>
-        <textarea className="field-input" name="deliveryAddress" rows={3} required />
-      </label>
+        <label className="field">
+          <span>Delivery address</span>
+          <textarea className="field-input" name="deliveryAddress" rows={3} required />
+        </label>
 
-      {state.error && <p role="alert" className="error">{state.error}</p>}
-      <button className="btn" type="submit" disabled={pending || remaining > 0}>{pending ? "Placing order" : "Place wholesale order"}</button>
+        {state.error && <p role="alert" className="error" style={{ margin: 0 }}>{state.error}</p>}
+        <button className="btn btn--lg btn--block" type="submit" disabled={pending || remaining > 0}>{pending ? "Placing order" : "Place wholesale order"}</button>
+      </aside>
     </form>
   );
 }

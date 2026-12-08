@@ -4,6 +4,7 @@ import { linkableGuestOrders, listOrdersForAccount } from "../../lib/retailCusto
 import { getItems } from "../../lib/itemStore.ts";
 import type { Item, OrderStatus } from "../../lib/types.ts";
 import { linkEarlierOrders, logOutRetail } from "./actions.ts";
+import { SiteHeader } from "../../components/SiteHeader.tsx";
 
 // Always read live: orders change status, and this page depends on who is signed in.
 export const dynamic = "force-dynamic";
@@ -40,6 +41,8 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
   const firstName = account.name.split(" ")[0];
 
   return (
+    <>
+    <SiteHeader />
     <main className="container account-page">
       <header className="account-page__head reveal">
         <div>
@@ -80,9 +83,10 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
       <section aria-labelledby="orders-title" className="reveal" style={{ ["--delay" as string]: "80ms" }}>
         <h2 id="orders-title" className="account-page__h2">My orders</h2>
         {orders.length === 0 ? (
-          <p className="empty">
-            No orders on your account yet. <a href="/#pieces">Pick a piece</a> and it will show here once you order.
-          </p>
+          <div className="empty-state">
+            <p>No orders on your account yet. Orders you place while signed in show here.</p>
+            <a href="/#pieces" className="btn">See the pieces</a>
+          </div>
         ) : (
           <ul className="order-list">
             {orders.map((o) => (
@@ -102,5 +106,6 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
         )}
       </section>
     </main>
+    </>
   );
 }

@@ -41,7 +41,7 @@ export default async function ProductsPage({
   return (
     <section style={{ display: "grid", gap: "1.4rem" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "1rem" }}>
-        <h1 style={{ fontSize: "var(--text-xl)" }}>Pieces</h1>
+        <h1 className="admin-title">Pieces</h1>
       </div>
       {error && <p role="alert" className="error">{error}</p>}
       {notice && <p role="status" className="notice">{notice}</p>}

@@ -9,7 +9,7 @@ export default async function ExportPage() {
 
   return (
     <section style={{ display: "grid", gap: "1.2rem", maxWidth: "520px" }}>
-      <h1 style={{ fontSize: "var(--text-xl)" }}>Monthly files</h1>
+      <h1 className="admin-title">Monthly files</h1>
       <p style={{ color: "var(--ink-soft)" }}>
         Every order paid in the month and every sale recorded outside the app, with totals. Undone sales are listed but not counted. Generated automatically on the first of each month. You can download any month here.
       </p>

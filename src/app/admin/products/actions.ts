@@ -5,7 +5,8 @@ import { requirePermission } from "../session.ts";
 import { createItem, archiveItem, getItem } from "../../../lib/itemStore.ts";
 import { editPiece, markPieceSold, restorePiece, undoOutsideSale } from "../../../lib/catalogEdits.ts";
 import { notify } from "../../../lib/notify.ts";
-import { saveImage, MAX_IMAGE_BYTES } from "../../../lib/storage.ts";
+import { saveImage } from "../../../lib/storage.ts";
+import { formatMb, MAX_IMAGE_BYTES, MAX_PHOTOS_PER_SAVE, MAX_UPLOAD_BYTES } from "../../../lib/uploadLimits.ts";
 import { record } from "../../../lib/activityLog.ts";
 import type { Category } from "../../../lib/types.ts";
 import { cleanDescription } from "../../../lib/validation.ts";
@@ -44,11 +45,13 @@ export async function savePiece(formData: FormData): Promise<void> {
   // Keep photos the seller didn't untick, then add any new uploads.
   const kept = formData.getAll("keepImage").map(String).filter((u) => existing?.imageUrls.includes(u));
   const uploads = formData.getAll("photos").filter((f): f is File => f instanceof File && f.size > 0);
-  if (uploads.length > 8) return back("Upload up to 8 photos at a time.", "error");
+  if (uploads.length > MAX_PHOTOS_PER_SAVE) return back(`Upload up to ${MAX_PHOTOS_PER_SAVE} photos at a time.`, "error");
+  const total = uploads.reduce((sum, f) => sum + f.size, 0);
+  if (total > MAX_UPLOAD_BYTES) return back(`These photos add up to ${formatMb(total)}. Upload up to ${formatMb(MAX_UPLOAD_BYTES)} per save.`, "error");
 
   const urls = [...kept];
   for (const file of uploads) {
-    if (file.size > MAX_IMAGE_BYTES) return back(`${file.name} is over 5 MB.`, "error");
+    if (file.size > MAX_IMAGE_BYTES) return back(`${file.name} is over ${formatMb(MAX_IMAGE_BYTES)}.`, "error");
     const result = await saveImage(file);
     if (!result.ok) return back(result.error, "error");
     urls.push(result.url);

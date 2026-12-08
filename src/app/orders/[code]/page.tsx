@@ -6,6 +6,8 @@ import { getOrder } from "../../../lib/orderStore.ts";
 import { releaseTimeForUnpaidOrder, assignDeliveryDay } from "../../../lib/cutoffs.ts";
 import { BANK_DETAILS, BANK_DETAILS_READY } from "../../../config/bank.ts";
 import { getBundle } from "../../../lib/bundleStore.ts";
+import { getItems } from "../../../lib/itemStore.ts";
+import { SiteHeader } from "../../../components/SiteHeader.tsx";
 import { reportPayment } from "../../actions.ts";
 
 // Read the live order every time, so the status is never stale.
@@ -42,75 +44,97 @@ export default async function OrderPage({ params }: { params: Promise<{ code: st
   const pay = order.status === "pending";
   const reported = order.status === "payment_reported";
 
-  return (
-    <main className="container" style={{ paddingBlock: "3rem 5rem", display: "grid", gap: "2rem", maxWidth: "640px" }}>
-      <header className="reveal">
-        <p style={{ color: "var(--ink-soft)", fontSize: "var(--text-sm)" }}>Order {order.code}</p>
-        <h1 style={{ fontSize: "var(--text-xl)", marginTop: "0.4rem" }}>
-          {reported ? "We are checking your transfer." : "Pay to lock in your pieces."}
-        </h1>
-      </header>
+  // Piece names as they were when the order was placed; older orders look them up.
+  const items = order.itemNames ? null : await getItems(order.itemIds);
+  const pieceNames = order.itemIds.map((id, i) => order.itemNames?.[i] ?? items?.get(id)?.name ?? "A piece");
 
-      <section className="reveal" style={{ ["--delay" as string]: "100ms", background: "var(--paper)", padding: "1.4rem", borderRadius: "var(--radius-lg)", border: "1px solid var(--line)", display: "grid", gap: "0.7rem" }}>
-        <p>Your total is <strong style={{ fontVariantNumeric: "tabular-nums" }}>{naira.format(order.totalNgn)}</strong>.</p>
-        {BANK_DETAILS_READY ? (
-          <>
-            <dl style={{ display: "grid", gridTemplateColumns: "auto 1fr", gap: "0.35rem 1rem", margin: 0 }}>
-              <dt style={{ color: "var(--ink-soft)" }}>Bank</dt><dd style={{ margin: 0 }}>{BANK_DETAILS.bankName}</dd>
-              <dt style={{ color: "var(--ink-soft)" }}>Account name</dt><dd style={{ margin: 0 }}>{BANK_DETAILS.accountName}</dd>
-              <dt style={{ color: "var(--ink-soft)" }}>Account number</dt><dd style={{ margin: 0, fontVariantNumeric: "tabular-nums" }}>{BANK_DETAILS.accountNumber}</dd>
-              <dt style={{ color: "var(--ink-soft)" }}>Reference</dt><dd style={{ margin: 0 }}>{order.code}</dd>
-            </dl>
-            <p style={{ color: "var(--ink-soft)", fontSize: "var(--text-sm)" }}>
-              Put {order.code} in the transfer narration so we can match your payment fast.
+  const cutoffTime = lagos(cutoff, { hour: "numeric", minute: "2-digit" });
+  const cutoffDate = lagos(cutoff, { weekday: "long", day: "numeric", month: "long" });
+
+  return (
+    <>
+      <SiteHeader />
+      <main className="container page order-page">
+        <header className="page__head reveal">
+          <p className="page__eyebrow">Order {order.code}</p>
+          <h1 className="page__title">
+            {reported ? "We are checking your transfer." : "Pay to lock in your pieces."}
+          </h1>
+        </header>
+
+        <section className="order-card reveal" style={{ ["--delay" as string]: "100ms" }} aria-label={`Order ${order.code} summary`}>
+          <div className="order-card__row order-card__code">
+            <span>Order code</span>
+            <strong>{order.code}</strong>
+          </div>
+
+          <div className="order-card__section">
+            <h2 className="order-card__heading">In this order</h2>
+            <ul className="order-card__items">
+              {pieceNames.map((name, i) => (
+                <li key={`${order.itemIds[i]}-${i}`}>{name}</li>
+              ))}
+              {(order.bundleLines ?? []).map((l) => (
+                <li key={l.bundleId}>{l.quantity} × {bundleNames.get(l.bundleId) ?? l.bundleId}</li>
+              ))}
+            </ul>
+            <div className="order-card__row order-card__total">
+              <span>Total</span>
+              <strong>{naira.format(order.totalNgn)}</strong>
+            </div>
+          </div>
+
+          <div className="order-card__section">
+            <h2 className="order-card__heading">Pay by bank transfer</h2>
+            {BANK_DETAILS_READY ? (
+              <>
+                <dl className="order-card__bank">
+                  <dt>Bank</dt><dd>{BANK_DETAILS.bankName}</dd>
+                  <dt>Account name</dt><dd>{BANK_DETAILS.accountName}</dd>
+                  <dt>Account number</dt><dd className="order-card__number">{BANK_DETAILS.accountNumber}</dd>
+                  <dt>Reference</dt><dd>{order.code}</dd>
+                </dl>
+                <p className="order-card__note">
+                  Put {order.code} in the transfer narration so we can match your payment fast.
+                </p>
+              </>
+            ) : (
+              <p role="status" className="order-card__note">
+                Our bank details aren&apos;t set up yet, so please don&apos;t send money. Keep your order code, {order.code}, and check this page again.
+              </p>
+            )}
+          </div>
+
+          <div className="order-card__section">
+            <h2 className="order-card__heading">Delivery</h2>
+            <p>
+              Delivery day: <strong>{lagos(deliveryDay, { weekday: "long", day: "numeric", month: "long" })}</strong>.
             </p>
-          </>
-        ) : (
-          <p role="status" style={{ color: "var(--ink-soft)" }}>
-            Our bank details aren&apos;t set up yet, so please don&apos;t send money. Keep your order code, {order.code}, and check this page again.
+            <p className="order-card__note">
+              Pay by {cutoffTime} on {cutoffDate}, Lagos time. If we haven&apos;t received it by then, the pieces go back on sale for the next person.
+            </p>
+          </div>
+
+          {pay && BANK_DETAILS_READY && (
+            <form className="order-card__action" action={reportPayment.bind(null, order.code)}>
+              <button className="btn btn--lg btn--block" type="submit">I've paid</button>
+            </form>
+          )}
+          {reported && (
+            <p className="order-card__action order-card__note" role="status">
+              Thanks. We will confirm once the transfer lands, and message you on WhatsApp and email.
+            </p>
+          )}
+        </section>
+
+        {/* Offered after the payment details, never before the order is placed. */}
+        {offerAccount && <SaveDetailsCard code={order.code} />}
+        {viewer && order.accountId === viewer.id && (
+          <p className="page__aside">
+            This order is on your account. <a href="/account">See all your orders</a>.
           </p>
         )}
-      </section>
-
-      <section className="reveal" style={{ ["--delay" as string]: "180ms", display: "grid", gap: "0.4rem" }}>
-        <p>
-          Delivery: <strong>{lagos(deliveryDay, { weekday: "long", day: "numeric", month: "long" })}</strong>
-        </p>
-        <p style={{ color: "var(--ink-soft)" }}>
-          Pay by {lagos(cutoff, { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" })}.
-          Miss that and the pieces go back on sale for the next person.
-        </p>
-      </section>
-
-      {order.bundleLines && order.bundleLines.length > 0 && (
-        <section className="reveal panel" style={{ display: "grid", gap: "0.4rem" }}>
-          <h2 style={{ fontSize: "var(--text-lg)" }}>Bundles in this order</h2>
-          <ul style={{ margin: 0, paddingLeft: "1.1rem" }}>
-            {order.bundleLines.map((l) => (
-              <li key={l.bundleId}>{l.quantity} × {bundleNames.get(l.bundleId) ?? l.bundleId}</li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      {pay && BANK_DETAILS_READY && (
-        <form className="reveal" style={{ ["--delay" as string]: "260ms" }} action={reportPayment.bind(null, order.code)}>
-          <button className="btn" type="submit">I've paid</button>
-        </form>
-      )}
-      {reported && (
-        <p className="reveal" role="status" style={{ color: "var(--ink-soft)" }}>
-          Thanks. We will confirm once the transfer lands, and message you on WhatsApp and email.
-        </p>
-      )}
-
-      {/* Offered after the payment details, never before the order is placed. */}
-      {offerAccount && <SaveDetailsCard code={order.code} />}
-      {viewer && order.accountId === viewer.id && (
-        <p className="reveal" style={{ color: "var(--ink-soft)", ["--delay" as string]: "320ms" }}>
-          This order is on your account. <a href="/account">See all your orders</a>.
-        </p>
-      )}
-    </main>
+      </main>
+    </>
   );
 }

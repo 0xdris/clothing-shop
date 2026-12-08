@@ -7,13 +7,19 @@ import { savePiece } from "../../app/admin/products/actions.ts";
 import type { Category, Item } from "../../lib/types.ts";
 import { SafeImage } from "../SafeImage.tsx";
 import { MAX_DESCRIPTION_LENGTH } from "../../lib/validation.ts";
+import { compressPhoto } from "../../lib/compressPhoto.ts";
+import { formatMb, MAX_IMAGE_BYTES, MAX_PHOTOS_PER_SAVE, MAX_UPLOAD_BYTES } from "../../lib/uploadLimits.ts";
 
 const CATEGORIES: Category[] = ["shirts", "t-shirts", "jeans", "joggers", "shorts", "pants", "sweatshirts", "caps", "undies"];
 const SIZES = ["XS", "S", "M", "L", "XL", "XXL", "One size"];
 
 export function PieceDialog({ piece, open, onClose }: { piece: Item | null; open: boolean; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const pickId = useRef(0);
   const [previews, setPreviews] = useState<string[]>([]);
+  const [preparing, setPreparing] = useState(false);
+  const [photoError, setPhotoError] = useState<string | null>(null);
   const [kept, setKept] = useState<string[]>(piece?.imageUrls ?? []);
 
   // Open and close the native dialog from React state.
@@ -28,14 +34,41 @@ export function PieceDialog({ piece, open, onClose }: { piece: Item | null; open
   useEffect(() => {
     setKept(piece?.imageUrls ?? []);
     setPreviews([]);
+    setPhotoError(null);
   }, [piece]);
 
   // Free the temporary preview URLs so the browser doesn't keep them in memory.
   useEffect(() => () => previews.forEach((u) => URL.revokeObjectURL(u)), [previews]);
 
-  const onPick = (files: FileList | null) => {
-    if (!files) return;
-    setPreviews(Array.from(files).map((f) => URL.createObjectURL(f)));
+  // The whole save goes up in one request, which the host caps at a few MB, so the photo
+  // limits are checked here before submitting. The server checks them again.
+  const uploadProblem = (files: File[]): string | null => {
+    if (files.length > MAX_PHOTOS_PER_SAVE) return `Upload up to ${MAX_PHOTOS_PER_SAVE} photos at a time.`;
+    const big = files.find((f) => f.size > MAX_IMAGE_BYTES);
+    if (big) return `${big.name} is still over ${formatMb(MAX_IMAGE_BYTES)} after shrinking. Try a smaller copy.`;
+    const total = files.reduce((sum, f) => sum + f.size, 0);
+    if (total > MAX_UPLOAD_BYTES) {
+      return `These photos add up to ${formatMb(total)}. One save can upload up to ${formatMb(MAX_UPLOAD_BYTES)}, so add fewer photos now and the rest in a second save.`;
+    }
+    return null;
+  };
+
+  // Large photos are shrunk in the browser, then put back into the file input, so the form
+  // submits the smaller copies.
+  const onPick = async (files: FileList | null) => {
+    const input = fileInput.current;
+    if (!files || !input) return;
+    const id = ++pickId.current;
+    setPhotoError(null);
+    setPreparing(true);
+    const ready = await Promise.all(Array.from(files).map(compressPhoto));
+    if (id !== pickId.current) return; // the seller picked again while these were shrinking
+    const transfer = new DataTransfer();
+    ready.forEach((f) => transfer.items.add(f));
+    input.files = transfer.files;
+    setPreviews(ready.map((f) => URL.createObjectURL(f)));
+    setPhotoError(uploadProblem(ready));
+    setPreparing(false);
   };
 
   return (
@@ -49,7 +82,19 @@ export function PieceDialog({ piece, open, onClose }: { piece: Item | null; open
         if (e.target === ref.current) ref.current?.close();
       }}
     >
-      <form action={savePiece} className="piece-dialog__form" onSubmit={() => setTimeout(onClose, 0)}>
+      <form
+        action={savePiece}
+        className="piece-dialog__form"
+        onSubmit={(e) => {
+          const problem = preparing ? "Photos are still being prepared. Try again in a moment." : uploadProblem(Array.from(fileInput.current?.files ?? []));
+          if (problem) {
+            e.preventDefault();
+            setPhotoError(problem);
+            return;
+          }
+          setTimeout(onClose, 0);
+        }}
+      >
         <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <h2 id="piece-dialog-title" style={{ fontSize: "var(--text-xl)" }}>{piece ? "Edit piece" : "Add a piece"}</h2>
           <button type="button" className="btn btn--ghost" onClick={() => ref.current?.close()}>Close</button>
@@ -147,14 +192,16 @@ export function PieceDialog({ piece, open, onClose }: { piece: Item | null; open
             </ul>
           )}
           <label className="photos__drop">
-            <input type="file" name="photos" accept="image/jpeg,image/png,image/webp" multiple onChange={(e) => onPick(e.target.files)} />
+            <input ref={fileInput} type="file" name="photos" accept="image/jpeg,image/png,image/webp" multiple onChange={(e) => void onPick(e.target.files)} />
             <span>Drop photos here, or choose files</span>
-            <small>JPG, PNG or WebP, up to 5 MB each</small>
+            <small>JPG, PNG or WebP. Large photos are shrunk before upload. Up to {MAX_PHOTOS_PER_SAVE} photos per save.</small>
           </label>
+          {preparing && <p role="status" className="field-hint">Preparing photos…</p>}
+          {photoError && <p role="alert" className="error">{photoError}</p>}
         </fieldset>
 
         <footer style={{ display: "flex", justifyContent: "flex-end", gap: "0.6rem" }}>
-          <button className="btn" type="submit">{piece ? "Save changes" : "Add to shop"}</button>
+          <button className="btn" type="submit" disabled={preparing}>{piece ? "Save changes" : "Add to shop"}</button>
         </footer>
       </form>
     </dialog>

@@ -109,7 +109,7 @@ export default async function SetsPage({ searchParams }: { searchParams: Promise
 
   return (
     <section style={{ display: "grid", gap: "1.5rem" }}>
-      <h1 style={{ fontSize: "var(--text-xl)" }}>Sets</h1>
+      <h1 className="admin-title">Sets</h1>
       <p style={{ color: "var(--ink-soft)", maxWidth: "62ch" }}>A set is a fixed group of specific pieces at one price. Customers buy it as it is.</p>
       {error && <p role="alert" className="error">{error}</p>}
       {notice && <p role="status" className="notice">{notice}</p>}

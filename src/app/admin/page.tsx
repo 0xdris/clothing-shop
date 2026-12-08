@@ -2,18 +2,10 @@ import Link from "next/link";
 import { requirePermission } from "./session.ts";
 import { listOrders } from "../../lib/orderStore.ts";
 import { releaseOverdueOrders } from "../../lib/sweep.ts";
+import { OrderStatusBadge } from "../../components/admin/OrderStatusBadge.tsx";
 
 const naira = new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", maximumFractionDigits: 0 });
 export const dynamic = "force-dynamic";
-
-const LABEL: Record<string, string> = {
-  pending: "Waiting for transfer",
-  payment_reported: "Check transfer",
-  paid: "Paid",
-  shipped: "Shipped",
-  released: "Released",
-  cancelled: "Cancelled",
-};
 
 export default async function AdminHome({
   searchParams,
@@ -32,10 +24,10 @@ export default async function AdminHome({
   return (
     <section style={{ display: "grid", gap: "1.5rem" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "end", gap: "1rem", flexWrap: "wrap" }}>
-        <h1 style={{ fontSize: "var(--text-xl)" }}>Orders</h1>
+        <h1 className="admin-title">Orders</h1>
         {/* Search by order code or phone, which is how the seller finds an order from a message. */}
-        <form action="/admin" style={{ display: "flex", gap: "0.5rem" }}>
-          <input className="field-input" name="q" defaultValue={q} placeholder="Order code or phone" aria-label="Search orders" style={{ width: "240px" }} />
+        <form action="/admin" className="admin-search">
+          <input className="field-input" name="q" defaultValue={q} placeholder="Order code or phone" aria-label="Search orders" />
           <button className="btn btn--ghost" type="submit">Search</button>
         </form>
       </div>
@@ -48,7 +40,7 @@ export default async function AdminHome({
           {needle ? `No order matches "${q}".` : "No orders yet. They will appear here as customers check out."}
         </p>
       ) : (
-        <div style={{ overflowX: "auto" }}>
+        <div className="table-wrap">
           <table className="table">
             <thead>
               <tr>
@@ -65,9 +57,7 @@ export default async function AdminHome({
                   <td><Link href={`/admin/orders/${o.code}`}><strong>{o.code}</strong></Link></td>
                   <td>{o.customerName}<br /><span style={{ color: "var(--ink-soft)" }}>{o.phone}</span></td>
                   <td style={{ fontVariantNumeric: "tabular-nums" }}>{naira.format(o.totalNgn)}</td>
-                  <td>
-                    <span className={`pill ${o.status === "payment_reported" ? "pill--attention" : ""}`}>{LABEL[o.status] ?? o.status}</span>
-                  </td>
+                  <td><OrderStatusBadge status={o.status} /></td>
                   <td style={{ color: "var(--ink-soft)" }}>{new Date(o.placedAt).toLocaleString("en-NG", { timeZone: "Africa/Lagos" })}</td>
                 </tr>
               ))}
