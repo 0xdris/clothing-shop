@@ -10,12 +10,14 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 // - The photo failed before React attached its handlers: onError never fires for it, so
 //   on mount we check whether the browser finished loading it with no pixels.
 // Until the script runs, CSS in globals.css (.safe-img::after) paints over a broken image.
-export function SafeImage({ src, alt, className, style, fallback }: {
+export function SafeImage({ src, alt, className, style, fallback, loading, fetchPriority }: {
   src: string;
   alt: string;
   className?: string;
   style?: CSSProperties;
   fallback: ReactNode;
+  loading?: "eager" | "lazy";
+  fetchPriority?: "high" | "low" | "auto";
 }) {
   // Remembers which address failed, so a new address automatically gets a fresh try.
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
@@ -43,5 +45,5 @@ export function SafeImage({ src, alt, className, style, fallback }: {
 
   if (failedSrc === src) return <>{fallback}</>;
   // eslint-disable-next-line @next/next/no-img-element
-  return <img ref={ref} src={src} alt={alt} className={`safe-img ${className ?? ""}`} style={style} onError={() => fail("load error")} />;
+  return <img ref={ref} src={src} alt={alt} className={`safe-img ${className ?? ""}`} style={style} loading={loading} fetchPriority={fetchPriority} onError={() => fail("load error")} />;
 }

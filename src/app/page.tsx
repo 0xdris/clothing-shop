@@ -1,7 +1,7 @@
 import { ProductCard } from "../components/ProductCard.tsx";
 import { SetCard, type SetPiece } from "../components/SetCard.tsx";
 import { PieceArt } from "../components/Art.tsx";
-import { SafeImage } from "../components/SafeImage.tsx";
+import { HeroSlideshow, type HeroSlide } from "../components/HeroSlideshow.tsx";
 import { Countdown } from "../components/Countdown.tsx";
 import { SiteHeader } from "../components/SiteHeader.tsx";
 import { HERO_IMAGES } from "../data/seed.ts";
@@ -45,8 +45,14 @@ export default async function Home() {
   const featured = available.find((i) => i.imageUrls[0]) ?? available[0];
   const gridPieces = featured ? [featured, ...pieces.filter((i) => i.id !== featured.id)] : pieces;
 
-  // Hero: the first photo in stock, or the lifestyle photo when no piece has one.
-  const heroPhoto = available.find((i) => i.imageUrls[0])?.imageUrls[0] ?? HERO_IMAGES[0];
+  // Hero slideshow: up to five pieces with a photo, in the same order as the pieces grid.
+  // Pieces without a photo are skipped (no colour panels here). If no piece has a photo
+  // yet, the lifestyle photo stands in on its own.
+  const heroSlides: HeroSlide[] = gridPieces
+    .filter((i) => i.imageUrls[0])
+    .slice(0, 5)
+    .map((i) => ({ src: i.imageUrls[0], name: i.name }));
+  if (heroSlides.length === 0 && HERO_IMAGES[0]) heroSlides.push({ src: HERO_IMAGES[0], name: "" });
 
   // Each tile shows a real photo from its categories, preferring pieces still for sale.
   // With no photo it falls back to a piece's colour panel, or a plain panel if empty.
@@ -92,12 +98,8 @@ export default async function Home() {
 
       <main>
         <section className="hero" aria-labelledby="hero-title">
-          {heroPhoto && (
-            <div className="hero__media reveal" style={delay(0)} aria-hidden="true">
-              {/* Decorative: if it fails, the hero is simply type on ivory. */}
-              <SafeImage src={heroPhoto} alt="" fallback={null} />
-            </div>
-          )}
+          {/* If a photo fails, that slide is simply ivory behind the type. */}
+          {heroSlides.length > 0 && <HeroSlideshow slides={heroSlides} className="reveal" style={delay(0)} />}
           <div className="container hero__copy">
             <h1 id="hero-title" className="hero__title reveal" style={delay(120)}>
               Yours until someone else pays.
